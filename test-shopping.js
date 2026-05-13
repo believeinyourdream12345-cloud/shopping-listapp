@@ -5,7 +5,7 @@ const path = require('path');
   const browser = await chromium.launch({ headless: false, slowMo: 500 });
   const page = await browser.newPage();
 
-  const filePath = 'file:///' + path.resolve(__dirname, 'shopping-list.html').replace(/\\/g, '/');
+  const filePath = 'file:///' + path.resolve(__dirname, 'index.html').replace(/\\/g, '/');
   console.log('파일 열기:', filePath);
   await page.goto(filePath);
   await page.waitForLoadState('domcontentloaded');
@@ -29,7 +29,6 @@ const path = require('path');
     }
   }
 
-  // ─── 1. 빈 상태 확인 ───────────────────────────────────────────
   console.log('\n[1] 초기 상태 확인');
   await assert('empty 메시지가 보인다', async () => {
     const empty = await page.$('#empty');
@@ -41,7 +40,6 @@ const path = require('path');
     if (count !== 0) throw new Error(`아이템 수: ${count}`);
   });
 
-  // ─── 2. 아이템 추가 ────────────────────────────────────────────
   console.log('\n[2] 아이템 추가 기능');
   const items = ['사과', '바나나', '우유'];
   for (const item of items) {
@@ -58,7 +56,6 @@ const path = require('path');
     if (val !== '') throw new Error(`입력값 남음: ${val}`);
   });
 
-  // ─── 3. Enter 키로 추가 ────────────────────────────────────────
   console.log('\n[3] Enter 키 추가');
   await page.fill('#itemInput', '달걀');
   await page.press('#itemInput', 'Enter');
@@ -68,7 +65,6 @@ const path = require('path');
     if (count !== 4) throw new Error(`아이템 수: ${count}`);
   });
 
-  // ─── 4. 공백 입력 무시 ─────────────────────────────────────────
   console.log('\n[4] 빈 입력 무시');
   await page.fill('#itemInput', '   ');
   await page.click('.btn-add');
@@ -78,7 +74,6 @@ const path = require('path');
     if (count !== 4) throw new Error(`아이템 수: ${count}`);
   });
 
-  // ─── 5. 체크 기능 ──────────────────────────────────────────────
   console.log('\n[5] 체크(완료) 기능');
   await page.click('#list li:first-child input[type="checkbox"]');
   await page.waitForTimeout(200);
@@ -95,7 +90,6 @@ const path = require('path');
     if (width === '0%') throw new Error('진행률 바가 0%');
   });
 
-  // ─── 6. 체크 해제 ──────────────────────────────────────────────
   console.log('\n[6] 체크 해제');
   await page.click('#list li:first-child input[type="checkbox"]');
   await page.waitForTimeout(200);
@@ -104,7 +98,6 @@ const path = require('path');
     if (isChecked) throw new Error('체크 해제 안됨');
   });
 
-  // ─── 7. 개별 삭제 ──────────────────────────────────────────────
   console.log('\n[7] 개별 삭제');
   const beforeCount = await page.$$eval('#list li', els => els.length);
   await page.click('#list li:first-child .btn-delete');
@@ -114,7 +107,6 @@ const path = require('path');
     if (afterCount !== beforeCount - 1) throw new Error(`${beforeCount} → ${afterCount}`);
   });
 
-  // ─── 8. 완료 항목 일괄 삭제 ────────────────────────────────────
   console.log('\n[8] 완료 항목 일괄 삭제');
   await page.click('#list li:nth-child(1) input[type="checkbox"]');
   await page.waitForTimeout(100);
@@ -129,7 +121,6 @@ const path = require('path');
     console.log(`    남은 미완료 항목: ${remaining}개`);
   });
 
-  // ─── 9. localStorage 영속성 ────────────────────────────────────
   console.log('\n[9] localStorage 영속성');
   const countBefore = await page.$$eval('#list li', els => els.length);
   await page.reload();
@@ -139,7 +130,6 @@ const path = require('path');
     if (countAfter !== countBefore) throw new Error(`새로고침 전 ${countBefore}개 → 후 ${countAfter}개`);
   });
 
-  // ─── 결과 요약 ─────────────────────────────────────────────────
   console.log('\n══════════════════════════════');
   console.log(`결과: ${passed} passed / ${failed} failed`);
   console.log('══════════════════════════════\n');
