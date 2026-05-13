@@ -1,0 +1,13 @@
+{
+  "name": "shopping-listapp",
+  "version": "1.0.0",
+  "description": "한국어 쇼핑 리스트 웹 앱",
+  "scripts": {
+    "test": "node test-shopping.js"
+  },
+  "keywords": ["shopping", "list", "html", "localStorage"],
+  "license": "ISC",
+  "dependencies": {
+    "playwright": "^1.60.0"
+  }
+}
